@@ -1,9 +1,7 @@
 import React from 'react';
-import { render, screen, configure } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { Provider } from 'react-redux';
-
-configure({ testIdAttribute: 'data-playwright-test-label' });
 
 import { createStore } from '../redux/create-store';
 import { initialState } from '../redux';
@@ -12,12 +10,6 @@ import ShowCertification from './show-certification';
 vi.mock('../analytics');
 vi.mock('../analytics/call-ga');
 vi.mock('../utils/get-words');
-vi.mock('@growthbook/growthbook-react', () => ({
-  useFeature: () => ({ on: false }),
-  useFeatureIsOn: () => false,
-  IfFeatureEnabled: ({ children: _children }: { children: React.ReactNode }) =>
-    null
-}));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   withTranslation: () => (Component: React.ComponentType) => Component,
@@ -28,8 +20,7 @@ vi.mock('../redux/actions', async importOriginal => {
   const actual = await importOriginal<typeof import('../redux/actions')>();
   return {
     ...actual,
-    showCert: vi.fn(() => ({ type: 'NOOP' })),
-    fetchProfileForUser: vi.fn(() => ({ type: 'NOOP' }))
+    showCert: vi.fn(() => ({ type: 'NOOP' }))
   };
 });
 
@@ -81,7 +72,6 @@ describe('<ShowCertification />', () => {
 
     render(
       <Provider store={store}>
-        {/* @ts-expect-error Redux connect provides remaining props */}
         <ShowCertification {...defaultProps} />
       </Provider>
     );
@@ -96,7 +86,6 @@ describe('<ShowCertification />', () => {
 
     render(
       <Provider store={store}>
-        {/* @ts-expect-error Redux connect provides remaining props */}
         <ShowCertification {...defaultProps} />
       </Provider>
     );
@@ -110,7 +99,6 @@ describe('<ShowCertification />', () => {
 
     render(
       <Provider store={store}>
-        {/* @ts-expect-error Redux connect provides remaining props */}
         <ShowCertification {...defaultProps} />
       </Provider>
     );
@@ -124,7 +112,6 @@ describe('<ShowCertification />', () => {
 
     render(
       <Provider store={store}>
-        {/* @ts-expect-error Redux connect provides remaining props */}
         <ShowCertification {...defaultProps} />
       </Provider>
     );

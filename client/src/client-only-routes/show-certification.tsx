@@ -2,7 +2,7 @@ import { isEmpty } from 'lodash-es';
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { connect } from 'react-redux';
+import { ConnectedProps, connect } from 'react-redux';
 import { bindActionCreators, Dispatch } from 'redux';
 import { createSelector } from 'reselect';
 import { Container, Col, Row, Image, Button, Spacer } from '@freecodecamp/ui';
@@ -55,38 +55,15 @@ type Cert = {
   completionTime: number;
   date: number;
 };
-interface ShowCertificationProps {
-  cert: Cert;
-  certDashedName: string;
+interface OwnProps {
   certSlug: string;
-  createFlashMessage: typeof createFlashMessage;
-  fetchProfileForUser: (username: string) => void;
-  fetchState: {
-    pending: boolean;
-    complete: boolean;
-    errored: boolean;
-  };
-  isDonating: boolean;
-  isValidCert: boolean;
-  isSignedIn: boolean;
   location: {
     pathname: string;
   };
-  showCert: ({
-    username,
-    certSlug
-  }: {
-    username: string;
-    certSlug: string;
-  }) => void;
-  signedInUserName: string;
-  user: User | null;
-  userFetchState: UserFetchState;
-  userFullName: string;
   username: string;
 }
 
-const mapStateToProps = (state: unknown, props: ShowCertificationProps) => {
+const mapStateToProps = (_state: unknown, props: OwnProps) => {
   const isValidCert = liveCerts.some(
     ({ certSlug }) => String(certSlug) === props.certSlug
   );
@@ -107,7 +84,7 @@ const mapStateToProps = (state: unknown, props: ShowCertificationProps) => {
     isSignedInSelector,
     (
       cert: Cert,
-      fetchState: ShowCertificationProps['fetchState'],
+      fetchState: { pending: boolean; complete: boolean; errored: boolean },
       signedInUserName: string,
       user: User | null,
       userFetchState: UserFetchState,
@@ -131,6 +108,10 @@ const mapDispatchToProps = (dispatch: Dispatch) =>
     { createFlashMessage, showCert, fetchProfileForUser },
     dispatch
   );
+
+const connector = connect(mapStateToProps, mapDispatchToProps);
+
+type ShowCertificationProps = ConnectedProps<typeof connector> & OwnProps;
 
 const DonationCloseBtn = ({ onClick }: { onClick: () => void }) => {
   const { t } = useTranslation();
@@ -156,17 +137,12 @@ const DonationSection = ({
   const { t } = useTranslation();
 
   return (
-    <div
-      className='donation-section'
-      data-playwright-test-label='donation-section'
-    >
+    <div className='donation-section' data-testid='donation-section'>
       <Spacer size='l' />
       {!isDonationSubmitted && (
         <Row>
           <Col lg={8} lgOffset={2} sm={10} smOffset={1} xs={12}>
-            <p data-playwright-test-label='donation-text'>
-              {t('donate.only-you')}
-            </p>
+            <p data-testid='donation-text'>{t('donate.only-you')}</p>
           </Col>
         </Row>
       )}
@@ -177,7 +153,7 @@ const DonationSection = ({
           sm={10}
           smOffset={1}
           xs={12}
-          data-playwright-test-label='donation-form'
+          data-testid='donation-form'
         >
           <MultiTierDonationForm
             defaultTheme={LocalStorageThemes.Light}
@@ -231,7 +207,7 @@ const ShareCertBtns = ({
             certMonth + 1
           }&certUrl=${certURL}&certId=${linkedInCredentialId}`}
           target='_blank'
-          data-playwright-test-label='linkedin-share-btn'
+          data-testid='linkedin-share-btn'
         >
           {t('profile.add-linkedin')}
         </Button>
@@ -245,7 +221,7 @@ const ShareCertBtns = ({
             certURL
           })}`}
           target='_blank'
-          data-playwright-test-label='twitter-share-btn'
+          data-testid='twitter-share-btn'
         >
           {t('profile.add-twitter')}
         </Button>
@@ -259,7 +235,7 @@ const ShareCertBtns = ({
             certURL
           })}`}
           target='_blank'
-          data-playwright-test-label='bluesky-share-btn'
+          data-testid='bluesky-share-btn'
         >
           {t('profile.add-bluesky')}
         </Button>
@@ -273,7 +249,7 @@ const ShareCertBtns = ({
             certURL
           })}`}
           target='_blank'
-          data-playwright-test-label='thread-share-btn'
+          data-testid='thread-share-btn'
         >
           {t('profile.add-threads')}
         </Button>
@@ -408,33 +384,27 @@ const ShowCertification = (props: ShowCertificationProps): JSX.Element => {
       ) : (
         ''
       )}
-      <div
-        className='certificate-wrapper'
-        data-playwright-test-label='cert-wrapper'
-      >
+      <div className='certificate-wrapper' data-testid='cert-wrapper'>
         <div className='certification-namespace'>
-          <header data-playwright-test-label='cert-header'>
+          <header data-testid='cert-header'>
             <Col sm={12}>
               {isMicrosoftCert ? (
                 <>
                   <div
                     className='dual-logo fcc-logo'
-                    data-playwright-test-label='cert-fcc-logo'
+                    data-testid='cert-fcc-logo'
                   >
                     <FreeCodeCampLogo aria-hidden='true' />
                   </div>
                   <div
                     className='dual-logo ms-logo'
-                    data-playwright-test-label='cert-microsoft-logo'
+                    data-testid='cert-microsoft-logo'
                   >
                     <MicrosoftLogo aria-hidden='true' />
                   </div>
                 </>
               ) : (
-                <div
-                  className='logo'
-                  data-playwright-test-label='cert-fcc-logo'
-                >
+                <div className='logo' data-testid='cert-fcc-logo'>
                   <FreeCodeCampLogo aria-hidden='true' />
                 </div>
               )}
@@ -443,7 +413,7 @@ const ShowCertification = (props: ShowCertificationProps): JSX.Element => {
           <main className='information'>
             <div
               className='information-container'
-              data-playwright-test-label='cert-info-container'
+              data-testid='cert-info-container'
             >
               <Trans
                 i18nKey={
@@ -469,24 +439,22 @@ const ShowCertification = (props: ShowCertificationProps): JSX.Element => {
                 <h1>
                   <strong>{'{{user}}'}</strong>
                 </h1>
-                <h3 data-playwright-test-label='successful-completion'>
-                  placeholder
-                </h3>
-                <h1 data-playwright-test-label='certification-title'>
+                <h3 data-testid='successful-completion'>placeholder</h3>
+                <h1 data-testid='certification-title'>
                   <strong>{'{{title}}'}</strong>
                 </h1>
-                <h4 data-playwright-test-label='issue-date'>{'{{time}}'}</h4>
+                <h4 data-testid='issue-date'>{'{{time}}'}</h4>
                 <h5 style={{ marginTop: '15px' }}>{'{{completionTime}}'}</h5>
               </Trans>
             </div>
           </main>
-          <footer data-playwright-test-label='cert-footer'>
+          <footer data-testid='cert-footer'>
             <div className='signatures'>
               {isMicrosoftCert ? (
                 <>
                   <div>
                     <Image
-                      data-playwright-test-label='quincy-signature'
+                      data-testid='quincy-signature'
                       alt={t('certification.quincy-larson-signature')}
                       src={
                         'https://cdn.freecodecamp.org' +
@@ -502,7 +470,7 @@ const ShowCertification = (props: ShowCertificationProps): JSX.Element => {
                   </div>
                   <div className='microsoft-signature'>
                     <Image
-                      data-playwright-test-label='microsoft-signature'
+                      data-testid='microsoft-signature'
                       alt={t('certification.julia-liuson-signature')}
                       src={
                         'https://cdn.freecodecamp.org' +
@@ -521,7 +489,7 @@ const ShowCertification = (props: ShowCertificationProps): JSX.Element => {
               ) : (
                 <div>
                   <Image
-                    data-playwright-test-label='quincy-signature'
+                    data-testid='quincy-signature'
                     alt={t('certification.quincy-larson-signature')}
                     src={
                       'https://cdn.freecodecamp.org' +
@@ -555,10 +523,7 @@ const ShowCertification = (props: ShowCertificationProps): JSX.Element => {
           </footer>
         </div>
       </div>
-      <div
-        className='row certificate-links'
-        data-playwright-test-label='cert-links'
-      >
+      <div className='row certificate-links' data-testid='cert-links'>
         <Spacer size='l' />
         {signedInUserName === username ? (
           <ShareCertBtns
@@ -581,4 +546,4 @@ const ShowCertification = (props: ShowCertificationProps): JSX.Element => {
 
 ShowCertification.displayName = 'ShowCertification';
 
-export default connect(mapStateToProps, mapDispatchToProps)(ShowCertification);
+export default connector(ShowCertification);
