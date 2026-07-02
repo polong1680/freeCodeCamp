@@ -1,28 +1,23 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  beforeAll,
+  afterEach,
+  afterAll
+} from 'vitest';
 import { Provider } from 'react-redux';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
 
 import { createStore } from '../redux/create-store';
 import { initialState } from '../redux';
 import ShowCertification from './show-certification';
 
-vi.mock('../analytics');
-vi.mock('../analytics/call-ga');
 vi.mock('../utils/get-words');
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-  withTranslation: () => (Component: React.ComponentType) => Component,
-  Trans: ({ children }: { children: React.ReactNode }) => <div>{children}</div>
-}));
-
-vi.mock('../redux/actions', async importOriginal => {
-  const actual = await importOriginal<typeof import('../redux/actions')>();
-  return {
-    ...actual,
-    showCert: vi.fn(() => ({ type: 'NOOP' }))
-  };
-});
 
 const CERT_SLUG = 'responsive-web-design';
 const USERNAME = 'certifieduser';
@@ -36,6 +31,16 @@ const certData = {
   completionTime: 300,
   date: new Date('2018-08-03').getTime()
 };
+
+const server = setupServer(
+  http.get(`*/certificate/showCert/${USERNAME}/${CERT_SLUG}`, () =>
+    HttpResponse.json(certData)
+  )
+);
+
+beforeAll(() => server.listen());
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
 
 const certifiedUserProfile = {
   username: USERNAME,
@@ -52,8 +57,6 @@ function makeStore(
   return createStore({
     app: {
       ...initialState,
-      showCert: certData,
-      showCertFetchState: completedFetchState,
       user: { sessionUser, otherUser },
       userFetchState: completedFetchState
     }
@@ -67,7 +70,7 @@ const defaultProps = {
 };
 
 describe('<ShowCertification />', () => {
-  it("renders cert details when viewing someone else's cert", () => {
+  it("renders cert details when viewing someone else's cert", async () => {
     const store = makeStore(null, certifiedUserProfile);
 
     render(
@@ -76,12 +79,14 @@ describe('<ShowCertification />', () => {
       </Provider>
     );
 
-    expect(screen.getByTestId('successful-completion')).toBeInTheDocument();
+    expect(
+      await screen.findByTestId('successful-completion')
+    ).toBeInTheDocument();
     expect(screen.getByTestId('certification-title')).toBeInTheDocument();
     expect(screen.getByTestId('issue-date')).toBeInTheDocument();
   });
 
-  it("hides share buttons when viewing someone else's cert", () => {
+  it("hides share buttons when viewing someone else's cert", async () => {
     const store = makeStore(null, certifiedUserProfile);
 
     render(
@@ -90,11 +95,12 @@ describe('<ShowCertification />', () => {
       </Provider>
     );
 
+    await screen.findByTestId('certification-title');
     expect(screen.queryByTestId('linkedin-share-btn')).not.toBeInTheDocument();
     expect(screen.queryByTestId('twitter-share-btn')).not.toBeInTheDocument();
   });
 
-  it('renders cert details when viewing your own cert', () => {
+  it('renders cert details when viewing your own cert', async () => {
     const store = makeStore(certifiedUserProfile);
 
     render(
@@ -103,11 +109,13 @@ describe('<ShowCertification />', () => {
       </Provider>
     );
 
-    expect(screen.getByTestId('successful-completion')).toBeInTheDocument();
+    expect(
+      await screen.findByTestId('successful-completion')
+    ).toBeInTheDocument();
     expect(screen.getByTestId('certification-title')).toBeInTheDocument();
   });
 
-  it('shows share buttons when viewing your own cert', () => {
+  it('shows share buttons when viewing your own cert', async () => {
     const store = makeStore(certifiedUserProfile);
 
     render(
@@ -116,7 +124,7 @@ describe('<ShowCertification />', () => {
       </Provider>
     );
 
-    expect(screen.getByTestId('linkedin-share-btn')).toBeInTheDocument();
+    expect(await screen.findByTestId('linkedin-share-btn')).toBeInTheDocument();
     expect(screen.getByTestId('twitter-share-btn')).toBeInTheDocument();
   });
 });
