@@ -10,10 +10,12 @@ test.describe('Certification page - Non Microsoft', () => {
   });
 
   test('The certificate page has a donation section', async ({ page }) => {
-    const donationSection = page.getByTestId('donation-section');
+    const donationSection = page.locator('[data-testid="donation-section"]');
     await expect(donationSection).toBeVisible();
 
-    const donationText = donationSection.getByTestId('donation-text');
+    const donationText = donationSection.locator(
+      '[data-testid="donation-text"]'
+    );
     await expect(donationText).toHaveText(translations.donate['only-you']);
 
     const donationForm = donationSection.getByTestId('donation-tier-selector');
@@ -21,45 +23,51 @@ test.describe('Certification page - Non Microsoft', () => {
   });
 
   test('Verify the certificate itself', async ({ page }) => {
-    const certWrapper = page.getByTestId('cert-wrapper');
+    const certWrapper = page.locator('[data-testid="cert-wrapper"]');
     await expect(certWrapper).toBeVisible();
 
-    const header = certWrapper.getByTestId('cert-header');
+    const header = certWrapper.locator('[data-testid="cert-header"]');
     await expect(header).toBeVisible();
-    const fccLogo = header.getByTestId('cert-fcc-logo');
+    const fccLogo = header.locator('[data-testid="cert-fcc-logo"]');
     await expect(fccLogo).toBeVisible();
     // Non Microsoft certs should not have this one
-    const microsoftLogo = header.getByTestId('cert-microsoft-logo');
+    const microsoftLogo = header.locator('[data-testid="cert-microsoft-logo"]');
     await expect(microsoftLogo).not.toBeVisible();
 
-    const certInfoContainer = certWrapper.getByTestId('cert-info-container');
+    const certInfoContainer = certWrapper.locator(
+      '[data-testid="cert-info-container"]'
+    );
     await expect(certInfoContainer).toBeVisible();
-    const certTitle = certInfoContainer.getByTestId('certification-title');
+    const certTitle = certInfoContainer.locator(
+      '[data-testid="certification-title"]'
+    );
     await expect(certTitle).toHaveText(
       translations.certification.title['responsive-web-design']
     );
 
-    const footer = certWrapper.getByTestId('cert-footer');
+    const footer = certWrapper.locator('[data-testid="cert-footer"]');
     await expect(footer).toBeVisible();
-    const QunicySignature = footer.getByTestId('quincy-signature');
+    const QunicySignature = footer.locator('[data-testid="quincy-signature"]');
     await expect(QunicySignature).toBeVisible();
     // Non Microsoft certs should not have this one
-    const microsoftSignature = footer.getByTestId('microsoft-signature');
+    const microsoftSignature = footer.locator(
+      '[data-testid="microsoft-signature"]'
+    );
     await expect(microsoftSignature).not.toBeVisible();
   });
 
   test('Validate certificate/social/project links', async ({ page }) => {
-    const certLink = page.getByTestId('cert-links');
+    const certLink = page.locator('[data-testid="cert-links"]');
     await expect(certLink).toBeVisible();
 
-    const linkedinLink = certLink.getByTestId('linkedin-share-btn');
+    const linkedinLink = certLink.locator('[data-testid="linkedin-share-btn"]');
     await expect(linkedinLink).toBeVisible();
     await expect(linkedinLink).toHaveAttribute(
       'href',
       `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=Legacy%20Responsive%20Web%20Design%20V8&organizationId=4831032&issueYear=2018&issueMonth=8&certUrl=https://freecodecamp.org/certification/certifieduser/responsive-web-design&certId=certifieduser-rwd`
     );
 
-    const twitterLink = certLink.getByTestId('twitter-share-btn');
+    const twitterLink = certLink.locator('[data-testid="twitter-share-btn"]');
     await expect(twitterLink).toBeVisible();
     await expect(twitterLink).toHaveAttribute(
       'href',
@@ -170,10 +178,12 @@ test.describe('Certification page - Microsoft', () => {
   });
 
   test('The certificate page has a donation section', async ({ page }) => {
-    const donationSection = page.getByTestId('donation-section');
+    const donationSection = page.locator('[data-testid="donation-section"]');
     await expect(donationSection).toBeVisible();
 
-    const donationText = donationSection.getByTestId('donation-text');
+    const donationText = donationSection.locator(
+      '[data-testid="donation-text"]'
+    );
     await expect(donationText).toHaveText(translations.donate['only-you']);
 
     const donationForm = donationSection.getByTestId('donation-tier-selector');
@@ -181,45 +191,51 @@ test.describe('Certification page - Microsoft', () => {
   });
 
   test('Verify the certificate itself', async ({ page }) => {
-    const certWrapper = page.getByTestId('cert-wrapper');
+    const certWrapper = page.locator('[data-testid="cert-wrapper"]');
     await expect(certWrapper).toBeVisible();
 
-    const header = certWrapper.getByTestId('cert-header');
+    const header = certWrapper.locator('[data-testid="cert-header"]');
     await expect(header).toBeVisible();
-    const fccLogo = header.getByTestId('cert-fcc-logo');
+    const fccLogo = header.locator('[data-testid="cert-fcc-logo"]');
     await expect(fccLogo).toBeVisible();
     // This is specific to Microsoft certs
-    const microsoftLogo = header.getByTestId('cert-microsoft-logo');
+    const microsoftLogo = header.locator('[data-testid="cert-microsoft-logo"]');
     await expect(microsoftLogo).toBeVisible();
 
-    const certInfoContainer = certWrapper.getByTestId('cert-info-container');
+    const certInfoContainer = certWrapper.locator(
+      '[data-testid="cert-info-container"]'
+    );
     await expect(certInfoContainer).toBeVisible();
-    const certTitle = certInfoContainer.getByTestId('certification-title');
+    const certTitle = certInfoContainer.locator(
+      '[data-testid="certification-title"]'
+    );
     await expect(certTitle).toHaveText(
       translations.certification.title['foundational-c-sharp-with-microsoft']
     );
 
-    const footer = certWrapper.getByTestId('cert-footer');
+    const footer = certWrapper.locator('[data-testid="cert-footer"]');
     await expect(footer).toBeVisible();
-    const QunicySignature = footer.getByTestId('quincy-signature');
+    const QunicySignature = footer.locator('[data-testid="quincy-signature"]');
     await expect(QunicySignature).toBeVisible();
     // This is specific to Microsoft certs
-    const microsoftSignature = footer.getByTestId('microsoft-signature');
+    const microsoftSignature = footer.locator(
+      '[data-testid="microsoft-signature"]'
+    );
     await expect(microsoftSignature).toBeVisible();
   });
 
   test('Validate certificate/social/project links', async ({ page }) => {
-    const certLink = page.getByTestId('cert-links');
+    const certLink = page.locator('[data-testid="cert-links"]');
     await expect(certLink).toBeVisible();
 
-    const linkedinLink = certLink.getByTestId('linkedin-share-btn');
+    const linkedinLink = certLink.locator('[data-testid="linkedin-share-btn"]');
     await expect(linkedinLink).toBeVisible();
     await expect(linkedinLink).toHaveAttribute(
       'href',
       'https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=Foundational%20C%23%20with%20Microsoft&organizationId=4831032&issueYear=2023&issueMonth=9&certUrl=https://freecodecamp.org/certification/certifieduser/foundational-c-sharp-with-microsoft&certId=certifieduser-fcswm'
     );
 
-    const twitterLink = certLink.getByTestId('twitter-share-btn');
+    const twitterLink = certLink.locator('[data-testid="twitter-share-btn"]');
     await expect(twitterLink).toBeVisible();
     await expect(twitterLink).toHaveAttribute(
       'href',
