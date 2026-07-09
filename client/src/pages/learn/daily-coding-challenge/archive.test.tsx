@@ -12,7 +12,7 @@ import {
 } from '../../../../utils/test-utils';
 import {
   formatDate,
-  getEffectiveTodayUsCentral
+  getTodayUsCentral
 } from '../../../components/daily-coding-challenge/helpers';
 import Archive from './archive';
 
@@ -23,7 +23,7 @@ vi.mock('../../../utils/get-words', () => ({
   randomQuote: () => ({ quote: 'Test quote', author: 'Test author' })
 }));
 
-const todayUsCentral = getEffectiveTodayUsCentral();
+const todayUsCentral = getTodayUsCentral();
 const [year, month, day] = todayUsCentral.split('-').map(Number);
 const todayMidnight = `${todayUsCentral}T00:00:00.000Z`;
 const adjacentDate = formatDate({

@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 import {
-  getEffectiveTodayUsCentral,
+  getTodayUsCentral,
   formatDisplayDate
 } from '../client/src/components/daily-coding-challenge/helpers';
 
 const dateRouteRe = /.*\/daily-coding-challenge\/date\/.*/;
 
-const todayUsCentral = getEffectiveTodayUsCentral();
+const todayUsCentral = getTodayUsCentral();
 
 const todayMidnight = `${todayUsCentral}T00:00:00.000Z`;
 

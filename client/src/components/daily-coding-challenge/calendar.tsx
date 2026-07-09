@@ -14,11 +14,7 @@ import { Loader } from '../helpers';
 import envData from '../../../config/env.json';
 import Login from '../Header/components/login';
 import CalendarDay from './calendar-day';
-import {
-  getEffectiveTodayUsCentral,
-  dailyChallengesAreSunset,
-  formatDate
-} from './helpers';
+import { getTodayUsCentral, formatDate } from './helpers';
 
 import './calendar.css';
 import DailyCodingChallengeNotFound from './not-found';
@@ -127,7 +123,7 @@ function DailyCodingChallengeCalendar({
 }: DailyCodingChallengeCalendarProps): JSX.Element {
   const { t } = useTranslation();
 
-  const todayUsCentral = getEffectiveTodayUsCentral();
+  const todayUsCentral = getTodayUsCentral();
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -240,28 +236,24 @@ function DailyCodingChallengeCalendar({
 
   return (
     <>
-      {!dailyChallengesAreSunset() && (
-        <>
-          <Container>
-            <Row>
-              <Col md={8} mdOffset={2} sm={10} smOffset={1} xs={12}>
-                <Callout variant='note' label={t('misc.note')}>
-                  {t('daily-coding-challenges.release-note')}
-                </Callout>
+      <Container>
+        <Row>
+          <Col md={8} mdOffset={2} sm={10} smOffset={1} xs={12}>
+            <Callout variant='note' label={t('misc.note')}>
+              {t('daily-coding-challenges.release-note')}
+            </Callout>
 
-                <Button
-                  block={true}
-                  href={`/learn/daily-coding-challenge/${todayUsCentral}`}
-                >
-                  {t('buttons.go-to-dcc-today')}
-                </Button>
-              </Col>
-            </Row>
-          </Container>
+            <Button
+              block={true}
+              href={`/learn/daily-coding-challenge/${todayUsCentral}`}
+            >
+              {t('buttons.go-to-dcc-today')}
+            </Button>
+          </Col>
+        </Row>
+      </Container>
 
-          <Spacer size='l' />
-        </>
-      )}
+      <Spacer size='l' />
 
       <div className='calendar-head'>
         <Button
